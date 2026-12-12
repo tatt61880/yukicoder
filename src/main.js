@@ -67,23 +67,15 @@
     };
 
     function compareTitle(a, b) {
-      return decodeHtmlEntities(a[SUBMISSION_INDEX.title]).localeCompare(
-        decodeHtmlEntities(b[SUBMISSION_INDEX.title]),
-        'ja',
-        {
-          numeric: true,
-        }
-      );
+      return decodeHtmlEntities(a[SUBMISSION_INDEX.title]).localeCompare(decodeHtmlEntities(b[SUBMISSION_INDEX.title]), 'ja', {
+        numeric: true,
+      });
     }
 
     function compareLanguage(a, b) {
-      const languageResult = a[SUBMISSION_INDEX.language].localeCompare(
-        b[SUBMISSION_INDEX.language],
-        'ja',
-        {
-          numeric: true,
-        }
-      );
+      const languageResult = a[SUBMISSION_INDEX.language].localeCompare(b[SUBMISSION_INDEX.language], 'ja', {
+        numeric: true,
+      });
       if (languageResult !== 0) return languageResult;
 
       return compareTitle(a, b);
@@ -93,9 +85,7 @@
       defaultKey: 'title',
       defaultDirection: 'asc',
       compareMap: {
-        submitId: (a, b) =>
-          Number(a[SUBMISSION_INDEX.submitId]) -
-          Number(b[SUBMISSION_INDEX.submitId]),
+        submitId: (a, b) => Number(a[SUBMISSION_INDEX.submitId]) - Number(b[SUBMISSION_INDEX.submitId]),
         language: compareLanguage,
         title: compareTitle,
       },
@@ -152,10 +142,7 @@
       const beginIndex = tablePager.getBeginIndex();
       const endIndex = tablePager.getEndIndex(sortedSubmissionsList.length);
 
-      for (const submission of sortedSubmissionsList.slice(
-        beginIndex,
-        endIndex
-      )) {
+      for (const submission of sortedSubmissionsList.slice(beginIndex, endIndex)) {
         const problemId = submission[0];
         const submissionId = submission[1];
         const language = submission[2];
@@ -231,9 +218,7 @@
         h3.innerText = '解説';
         contentsElem.appendChild(h3);
 
-        const editorialEscaped = editorial
-          .replaceAll('\\(', '\\\\(')
-          .replaceAll('\\)', '\\\\)');
+        const editorialEscaped = editorial.replaceAll('\\(', '\\\\(').replaceAll('\\)', '\\\\)');
 
         const div = document.createElement('div');
 
@@ -253,10 +238,7 @@
         contentsElem.appendChild(document.createElement('hr'));
       }
 
-      const [submissionUrl, src] = await Promise.all([
-        getSubmissionUrl(baseUrl, problemId),
-        getSrc(baseUrl, problemId),
-      ]);
+      const [submissionUrl, src] = await Promise.all([getSubmissionUrl(baseUrl, problemId), getSrc(baseUrl, problemId)]);
 
       // 提出URL
       {
@@ -319,12 +301,7 @@
     }
   }
 
-  function appendExternalLink(
-    parentElem,
-    labelText,
-    url,
-    urlText = String(url)
-  ) {
+  function appendExternalLink(parentElem, labelText, url, urlText = String(url)) {
     let elem = parentElem;
 
     if (labelText !== null) {
@@ -421,9 +398,7 @@
   }
 
   async function getSubmissionUrl(baseUrl, problemId) {
-    const res = await fetchText(
-      new URL(`submissions/${problemId}/submission.url`, baseUrl)
-    );
+    const res = await fetchText(new URL(`submissions/${problemId}/submission.url`, baseUrl));
 
     if (res !== null) {
       return parseUrlFile(res);
@@ -433,15 +408,11 @@
   }
 
   async function getSubmissionsList(baseUrl) {
-    return await fetchJson(
-      new URL('submissions/newestSubmissions.json', baseUrl)
-    );
+    return await fetchJson(new URL('submissions/newestSubmissions.json', baseUrl));
   }
 
   async function getTitle(baseUrl, problemId) {
-    return await fetchText(
-      new URL(`submissions/${problemId}/title.txt`, baseUrl)
-    );
+    return await fetchText(new URL(`submissions/${problemId}/title.txt`, baseUrl));
   }
 
   async function getEditorial(baseUrl, problemId) {
@@ -449,9 +420,7 @@
   }
 
   async function getSrc(baseUrl, problemId) {
-    return await fetchText(
-      new URL(`submissions/${problemId}/main.kn`, baseUrl)
-    );
+    return await fetchText(new URL(`submissions/${problemId}/main.kn`, baseUrl));
   }
 
   async function fetchResponse(url) {
@@ -462,10 +431,7 @@
         return response;
       }
 
-      console.error(
-        `Fetch failed: ${response.status} ${response.statusText}`,
-        String(url)
-      );
+      console.error(`Fetch failed: ${response.status} ${response.statusText}`, String(url));
     } catch (error) {
       console.error(error);
     }

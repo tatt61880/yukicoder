@@ -60,34 +60,23 @@
       ],
     });
 
-    const SUBMISSION_INDEX = {
-      submitId: 1,
-      language: 2,
-      title: 5,
-    };
+    const submissions = submissionsList.map(([problemId, submitId, language, , , title]) => ({
+      problemId,
+      submitId,
+      language,
+      title: decodeHtmlEntities(title).replace(/^No\.\d+ /, ''),
+    }));
 
-    function compareTitle(a, b) {
-      return decodeHtmlEntities(a[SUBMISSION_INDEX.title]).localeCompare(decodeHtmlEntities(b[SUBMISSION_INDEX.title]), 'ja', {
-        numeric: true,
-      });
-    }
-
-    function compareLanguage(a, b) {
-      const languageResult = a[SUBMISSION_INDEX.language].localeCompare(b[SUBMISSION_INDEX.language], 'ja', {
-        numeric: true,
-      });
-      if (languageResult !== 0) return languageResult;
-
-      return compareTitle(a, b);
-    }
-
+    const collator = new Intl.Collator('ja', { numeric: true });
+    const compareNumber = (a, b) => a.problemId - b.problemId;
     const tableSort = window.TableSort.create({
-      defaultKey: 'title',
+      defaultKey: 'problemId',
       defaultDirection: 'asc',
       compareMap: {
-        submitId: (a, b) => Number(a[SUBMISSION_INDEX.submitId]) - Number(b[SUBMISSION_INDEX.submitId]),
-        language: compareLanguage,
-        title: compareTitle,
+        submitId: (a, b) => a.submitId - b.submitId,
+        language: (a, b) => collator.compare(a.language, b.language) || compareNumber(a, b),
+        problemId: compareNumber,
+        title: (a, b) => collator.compare(a.title, b.title) || compareNumber(a, b),
       },
     });
 
@@ -109,77 +98,50 @@
 
     const tr = thead.insertRow();
 
-    {
+    for (const [key, label] of [
+      ['submitId', '提出ID'],
+      ['language', '言語'],
+      ['problemId', '問題番号'],
+      ['title', '問題タイトル'],
+    ]) {
       const th = document.createElement('th');
       tr.appendChild(th);
-      tableSort.setHeaderButton(th, 'submitId', '提出ID', onSortChange);
-    }
-
-    {
-      const th = document.createElement('th');
-      tr.appendChild(th);
-      tableSort.setHeaderButton(th, 'language', '言語', onSortChange);
-    }
-
-    {
-      const th = document.createElement('th');
-      tr.appendChild(th);
-      tableSort.setHeaderButton(th, 'title', '問題タイトル', onSortChange);
+      tableSort.setHeaderButton(th, key, label, onSortChange);
     }
 
     const tbody = document.createElement('tbody');
     table.appendChild(tbody);
 
+    let sortedSubmissions = tableSort.sortItems(submissions);
     tablePager.setOnChange(renderSubmissionTable);
     renderSubmissionTable();
 
     function renderSubmissionTable() {
       tbody.replaceChildren();
-
-      const sortedSubmissionsList = tableSort.sortItems(submissionsList);
-
-      tablePager.update(sortedSubmissionsList.length);
+      tablePager.update(sortedSubmissions.length);
       const beginIndex = tablePager.getBeginIndex();
-      const endIndex = tablePager.getEndIndex(sortedSubmissionsList.length);
+      const endIndex = tablePager.getEndIndex(sortedSubmissions.length);
 
-      for (const submission of sortedSubmissionsList.slice(beginIndex, endIndex)) {
-        const problemId = submission[0];
-        const submissionId = submission[1];
-        const language = submission[2];
-        const title = submission[5];
-
+      for (const { problemId, submitId, language, title } of sortedSubmissions.slice(beginIndex, endIndex)) {
         const tr = tbody.insertRow();
+        appendExternalLink(tr.insertCell(), null, `https://yukicoder.me/submissions/${submitId}`, String(submitId));
+        tr.insertCell().textContent = language;
 
-        // 提出ID
-        {
-          const url = `https://yukicoder.me/submissions/${submissionId}`;
-          const td = tr.insertCell();
-          appendExternalLink(td, null, url, String(submissionId));
-        }
-
-        // 言語
-        {
-          const td = tr.insertCell();
-          td.textContent = language;
-        }
-
-        // 問題タイトル
-        {
-          const url = `?no=${problemId}`;
-          const text = decodeHtmlEntities(title);
-          const td = tr.insertCell();
-          td.appendChild(createInternalLink(url, text));
-        }
+        const url = `?no=${problemId}`;
+        tr.insertCell().appendChild(createInternalLink(url, `No.${problemId}`));
+        tr.insertCell().appendChild(createInternalLink(url, title.trim() ? title : '（空白）'));
       }
     }
 
     function onSortChange() {
+      sortedSubmissions = tableSort.sortItems(submissions);
       tablePager.moveToFirstPage();
       renderSubmissionTable();
     }
   }
 
   function decodeHtmlEntities(text) {
+    if (!text.includes('&')) return text;
     const textarea = document.createElement('textarea');
     textarea.innerHTML = text;
     return textarea.value;

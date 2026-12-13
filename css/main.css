@@ -231,21 +231,22 @@ pre:has(.language-kuin) {
 }
 
 /* 提出ID */
-#contents-data th:nth-child(1),
-#contents-data td:nth-child(1) {
+.main-table th:nth-child(1),
+.main-table td:nth-child(1) {
   width: 100px;
   text-align: center;
 }
 
 /* 言語 */
-#contents-data th:nth-child(2),
-#contents-data td:nth-child(2) {
+.main-table th:nth-child(2),
+.main-table td:nth-child(2) {
   width: 70px;
   text-align: center;
 }
 
-/* 問題タイトル */
-#contents-data th:nth-child(3),
-#contents-data td:nth-child(3) {
-  width: auto;
+/* 問題番号 */
+.main-table th:nth-child(3),
+.main-table td:nth-child(3) {
+  width: 96px;
+  text-align: center;
 }

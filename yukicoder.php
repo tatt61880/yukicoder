@@ -103,7 +103,7 @@ return <<< EOD
 <table style="border:none;">
   <tr style="border:none;">
     <td style="border:none;">
-    <img src="./images/tatt61880.png" alt="(Tattアイコン)">
+    <img src="./images/tatt61880.png?2026.12.14" width="100" height="100" alt="(Tattアイコン)">
     </td>
     <td style="border:none;">
     たっと(Tatt)<br>

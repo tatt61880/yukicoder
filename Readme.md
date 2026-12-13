@@ -14,12 +14,13 @@ tatt61880 が yukicoder に提出して AC したコードを、各問題の最�
 
 | ファイル | 役割 |
 | --- | --- |
-| [index.html](index.html)、[src/main.js](src/main.js)、[css/](css/) | 一覧と詳細ページの表示。ページ切り替えと並べ替えは [lib/](lib/) が担当します。 |
+| [index.html](index.html)、[src/main.js](src/main.js)、[css/](css/) | GitHub Pages で一覧と詳細ページを表示します。ページ切り替えと並べ替えは [lib/](lib/) が担当します。 |
+| [yukicoder.php](yukicoder.php) | 詳細ページをサーバ側で生成する PHP 版です。`cebe/markdown` を使って解説の Markdown を HTML に変換します。 |
 | [md/](md/) | 問題番号ごとの解説を Markdown で書きます。たとえば No.104 は [md/104.md](md/104.md) です。 |
 | [submissions/](submissions/) | 問題番号ごとのフォルダに、提出コード、提出ページへのリンク `submission.url`、問題名の `title.txt` を保存します。 |
 | [submissions/newestSubmissions.json](submissions/newestSubmissions.json) | 公開ページが読み込む提出一覧です。提出データの更新時に生成します。 |
 
-詳細ページは `submissions/問題番号/main.kn` と、解説があれば `md/問題番号.md` を読み込みます。コードの色分けには [kuin-web](https://github.com/tatt61880/kuin-web/blob/main/src/ace-loader.js) から読み込む Ace Editor を、解説の表示には markdown-it と KaTeX を使います。
+詳細ページは `submissions/問題番号/main.kn` と、解説があれば `md/問題番号.md` を読み込みます。GitHub Pages では、コードの色分けに [kuin-web](https://github.com/tatt61880/kuin-web/blob/main/src/ace-loader.js) から読み込む Ace Editor を、解説の表示に markdown-it と KaTeX を使います。
 
 ## 提出データの更新
 
@@ -38,6 +39,8 @@ yukicoder.exe
 
 Python 3 を使う場合は、リポジトリのルートで `python -m http.server 8000 --bind 127.0.0.1` を実行し、ブラウザで <http://127.0.0.1:8000/> を開きます。
 
-画面側の検査と自動整形には Node.js を使います。`npm ci` の後に `npm run lint` を実行してください。`make` は PHP 版の依存関係を Composer で導入し、提出データの更新も行います。
+画面側の検査と自動整形には Node.js を使います。`npm ci` の後に `npm run lint` を実行してください。
+
+[`make`](Makefile) は `npm run lint` に続いて `yukicoder.exe` を実行し、提出データも更新します。`vendor/` がない場合は、PHP 版で使う `cebe/markdown` も Composer で自動的に導入します。
 
 `main` にプッシュすると [GitHub Actions](.github/workflows/pages-hash.yml) がコミット済みのファイルを GitHub Pages に公開します。

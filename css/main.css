@@ -134,6 +134,17 @@ a:focus-visible {
   margin: 0;
 }
 
+.code-plain {
+  padding: 5px 10px;
+  overflow-x: auto;
+}
+
+.editorial-text {
+  margin: 5px 10px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 #total-num {
   display: flex;
   flex-wrap: wrap;

@@ -18,9 +18,8 @@
       return;
     }
 
-    appendLoadingMessage(contentsElem);
-
     if (problemId === null) {
+      appendLoadingMessage(contentsElem);
       await appendAcList(contentsElem, baseUrl);
     } else {
       await appendSubmissionInfo(contentsElem, baseUrl, problemId);
@@ -149,117 +148,124 @@
 
   // 提出内容
   async function appendSubmissionInfo(contentsElem, baseUrl, problemId) {
-    // ページタイトル
-    {
-      let title = await getTitle(baseUrl, problemId);
-      if (title !== null) {
-        title = decodeHtmlEntities(title);
-      } else {
-        title = `No.${problemId}`;
-      }
+    // 表示位置だけ先に決め、通信が終わったものから表示する。
+    const h2 = document.createElement('h2');
+    h2.textContent = `No.${problemId}`;
+    contentsElem.replaceChildren(h2);
+    appendExternalLink(contentsElem, '問題リンク: ', getProblemUrl(problemId));
 
-      document.title = `${title} - ${pageTitle}`;
+    const editorialElem = document.createElement('div');
+    const submissionElem = document.createElement('div');
+    const codeElem = document.createElement('div');
+    contentsElem.append(editorialElem, submissionElem, codeElem);
+    appendLoadingMessage(codeElem);
 
-      const h2 = document.createElement('h2');
-      h2.textContent = title;
+    await Promise.all([
+      getTitle(baseUrl, problemId).then((title) => {
+        if (title !== null) h2.textContent = decodeHtmlEntities(title);
+        document.title = `${h2.textContent} - ${pageTitle}`;
+      }),
+      getSubmissionUrl(baseUrl, problemId).then((url) => {
+        appendExternalLink(submissionElem, '提出リンク: ', url);
+      }),
+      appendSourceCode(codeElem, baseUrl, problemId),
+      appendEditorial(editorialElem, baseUrl, problemId),
+    ]);
+  }
 
-      contentsElem.replaceChildren(h2);
+  // 詳細ページで必要になったファイルだけをテンプレートから取り出す。
+  function loadAsset(id) {
+    const asset = document.getElementById('detail-assets').content.getElementById(id);
+    return new Promise((resolve) => {
+      asset.onload = () => resolve(true);
+      asset.onerror = () => resolve(false);
+      document.head.appendChild(asset);
+    });
+  }
+
+  async function loadMath() {
+    const [style, script] = await Promise.all([loadAsset('katex-style'), loadAsset('katex-script')]);
+    return style && script && loadAsset('katex-auto-render');
+  }
+
+  async function appendEditorial(contentsElem, baseUrl, problemId) {
+    const editorial = await getEditorial(baseUrl, problemId);
+    if (editorial === null) return;
+
+    const h3 = document.createElement('h3');
+    h3.textContent = '解説';
+    const div = document.createElement('div');
+    div.className = 'editorial-text';
+    div.textContent = editorial;
+    contentsElem.append(h3, div, document.createElement('hr'));
+
+    const mathReady = loadMath();
+    if ((await loadAsset('markdown-script')) && typeof window.markdownit === 'function') {
+      const editorialEscaped = editorial.replaceAll('\\(', '\\\\(').replaceAll('\\)', '\\\\)');
+      div.innerHTML = window.markdownit().render(editorialEscaped);
+      div.classList.remove('editorial-text');
     }
 
-    {
-      // 問題URL
-      {
-        const problemUrl = getProblemUrl(problemId);
-        appendExternalLink(contentsElem, '問題リンク: ', problemUrl);
+    if ((await mathReady) && typeof window.renderMathInElement === 'function') {
+      window.renderMathInElement(div);
+    }
+  }
+
+  async function appendSourceCode(contentsElem, baseUrl, problemId) {
+    const src = await getSrc(baseUrl, problemId);
+    contentsElem.replaceChildren();
+    if (src === null) {
+      const p = document.createElement('p');
+      p.className = 'data-load-error';
+      p.textContent = 'ソースコードの読み込みに失敗しました。';
+      contentsElem.appendChild(p);
+      return;
+    }
+
+    const h3 = document.createElement('h3');
+    h3.textContent = '提出したソースコード (言語: Kuin)';
+
+    const header = document.createElement('div');
+    header.className = 'code-header';
+    header.appendChild(h3);
+    contentsElem.appendChild(header);
+
+    const copyButton = document.createElement('button');
+    copyButton.type = 'button';
+    copyButton.classList.add('code-copy-button');
+    copyButton.textContent = 'Copy';
+    header.appendChild(copyButton);
+
+    copyButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(src);
+        copyButton.textContent = 'Copied!';
+        copyButton.classList.add('copied');
+
+        setTimeout(() => {
+          copyButton.textContent = 'Copy';
+          copyButton.classList.remove('copied');
+        }, 1000);
+      } catch (error) {
+        console.error(error);
+        copyButton.textContent = 'Failed';
+
+        setTimeout(() => {
+          copyButton.textContent = 'Copy';
+        }, 1000);
       }
+    });
 
-      // 解説
-      const editorial = await getEditorial(baseUrl, problemId);
-      if (editorial !== null) {
-        const h3 = document.createElement('h3');
-        h3.innerText = '解説';
-        contentsElem.appendChild(h3);
+    const pre = document.createElement('pre');
+    pre.classList.add('code', 'code-plain');
+    pre.textContent = src;
+    contentsElem.appendChild(pre);
 
-        const editorialEscaped = editorial.replaceAll('\\(', '\\\\(').replaceAll('\\)', '\\\\)');
-
-        const div = document.createElement('div');
-
-        if (typeof window.markdownit === 'function') {
-          const md = window.markdownit();
-          div.innerHTML = md.render(editorialEscaped);
-        } else {
-          div.textContent = editorial;
-        }
-
-        contentsElem.appendChild(div);
-
-        if (typeof window.renderMathInElement === 'function') {
-          window.renderMathInElement(div);
-        }
-
-        contentsElem.appendChild(document.createElement('hr'));
-      }
-
-      const [submissionUrl, src] = await Promise.all([getSubmissionUrl(baseUrl, problemId), getSrc(baseUrl, problemId)]);
-
-      // 提出URL
-      {
-        appendExternalLink(contentsElem, '提出リンク: ', submissionUrl);
-      }
-
-      // 提出したソースコード
-      if (src !== null) {
-        const h3 = document.createElement('h3');
-        h3.textContent = '提出したソースコード (言語: Kuin)';
-
-        const header = document.createElement('div');
-        header.className = 'code-header';
-        header.appendChild(h3);
-        contentsElem.appendChild(header);
-
-        const copyButton = document.createElement('button');
-        copyButton.type = 'button';
-        copyButton.classList.add('code-copy-button');
-        copyButton.textContent = 'Copy';
-        header.appendChild(copyButton);
-
-        copyButton.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(src);
-            copyButton.textContent = 'Copied!';
-            copyButton.classList.add('copied');
-
-            setTimeout(() => {
-              copyButton.textContent = 'Copy';
-              copyButton.classList.remove('copied');
-            }, 1000);
-          } catch (error) {
-            console.error(error);
-            copyButton.textContent = 'Failed';
-
-            setTimeout(() => {
-              copyButton.textContent = 'Copy';
-            }, 1000);
-          }
-        });
-
-        const pre = document.createElement('pre');
-        pre.classList.add('code');
-        contentsElem.appendChild(pre);
-
-        const editor = await tryElemToKuinEditor(pre);
-        if (editor !== null) {
-          editor.setValue(src);
-          editor.navigateTo(0, 0);
-        } else {
-          pre.textContent = src;
-        }
-      } else {
-        const p = document.createElement('p');
-        p.className = 'data-load-error';
-        p.textContent = 'ソースコードの読み込みに失敗しました。';
-        contentsElem.appendChild(p);
-      }
+    if (!(await loadAsset('ace-loader'))) return;
+    const editor = await tryElemToKuinEditor(pre);
+    if (editor !== null) {
+      editor.setValue(src);
+      editor.navigateTo(0, 0);
     }
   }
 
@@ -324,6 +330,7 @@
       return null;
     }
 
+    elem.classList.remove('code-plain');
     const editor = ace.edit(elem);
     editor.setTheme('ace/theme/kuin');
     editor.session.setMode('ace/mode/kuin');

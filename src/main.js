@@ -406,7 +406,12 @@
     const response = await fetchResponse(url);
     if (response === null) return null;
 
-    return await response.text();
+    try {
+      return await response.text();
+    } catch (error) {
+      console.error(error);
+      return null;
+    }
   }
 
   async function fetchJson(url) {

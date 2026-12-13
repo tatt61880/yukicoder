@@ -106,7 +106,7 @@ return <<< EOD
     <img src="./images/tatt61880.png?2026.12.14" width="100" height="100" alt="(Tattアイコン)">
     </td>
     <td style="border:none;">
-    たっと(Tatt)<br>
+    Tatt（たっと）<br>
     Twitter: <a target="_blank" href="https://twitter.com/tatt61880">@tatt61880</a><br>
     yukicoder: <a target="_blank" href="https://yukicoder.me/users/5112">tatt61880</a> (<a target="_blank" href="https://yukicoder.me/users/5112/editorial">解説一覧</a>)<br>
     AtCoder: <a target="_blank" href="https://atcoder.jp/users/tatt61880">tatt61880</a>

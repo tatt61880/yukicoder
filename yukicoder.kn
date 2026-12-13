@@ -57,7 +57,8 @@ func main()
 		if(fetchFlag)
 			do data :: @fetchData(url)
 			if(data =& null)
-				break loop
+				do lib@exitCode(1)
+				ret
 			end if
 		else
 			var reader: file@Reader :: file@makeReader(filepath)

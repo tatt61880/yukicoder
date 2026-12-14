@@ -12,6 +12,7 @@ var regexUrl: regex@Regex
 var regexUrl2: regex@Regex
 var maxId: int
 var updateFailed: bool
+var keptRows: dict<int, []char>
 
 func main()
 	do file@setCurDir(wnd@exeDir())
@@ -47,6 +48,7 @@ func main()
 	do @dictSubmitLang :: #dict<int, []char>
 	do @dictSubmitTime :: #dict<int, []char>
 	do @dictSubmitByte :: #dict<int, []char>
+	do @keptRows :: #dict<int, []char>
 	while loop(true)
 		do id :+ 1
 		var url: []char :: "\{@yukicoderBase}users/\{@userId}/submissions?page=\{id}&status=AC&date_asc=enabled"
@@ -238,20 +240,28 @@ func main()
 		var firstFlag: bool :: true
 		do writer.writeStr("[\n")
 		for problemId(1, @maxId)
-			var submitId: int :: dictProblemSubmit.get(problemId, &)
-			var language: []char :: @dictSubmitLang.get(submitId, &)
-			if(language <>& null)
+			var row: []char :: @keptRows.get(problemId, &)
+			if(row =& null)
+				var submitId: int :: dictProblemSubmit.get(problemId, &)
+				var language: []char :: @dictSubmitLang.get(submitId, &)
+				if(language =& null)
+					skip problemId
+				end if
 				var extension: []char :: @dictLangExtension.get(language, &)
 				var title: []char :: @dictSubmitTitle.get(submitId, &)
 				do title :: title.replace("\\", "\\\\")
 				do title :: title.replace("\"", "\\\"")
-				if(firstFlag)
-					do firstFlag :: false
-				else
-					do writer.writeStr(",\n")
-				end if
-				do writer.writeStr("  [\{problemId},\{submitId},\"\{language}\",\"main\",\"\{extension}\",\"\{title}\"]")
+				do row :: "[\{problemId},\{submitId},\"\{language}\",\"main\",\"\{extension}\",\"\{title}\"]"
 			end if
+			if(^row = 0)
+				skip problemId
+			end if
+			if(firstFlag)
+				do firstFlag :: false
+			else
+				do writer.writeStr(",\n")
+			end if
+			do writer.writeStr("  \{row}")
 		end for
 		do writer.writeStr("\n]\n")
 		do writer.fin()
@@ -268,18 +278,39 @@ func main()
 		var filepathUrl: []char :: "\{@dirSubmissions}\{problemId}/submission.url"
 		var filepathTitle: []char :: "\{@dirSubmissions}\{problemId}/title.txt"
 		var url: []char :: "\{@yukicoderBase}submissions/\{submitId}"
+		var repairSource: bool :: false
 		if(file@exist(filepathUrl))
 			var readerUrl: file@Reader :: file@makeReader(filepathUrl)
+			if(readerUrl =& null)
+				do cui@print("Error: 提出URLを開けません。[\{filepathUrl}]\n")
+				ret false
+			end if
 			do readerUrl.readLine()
-			var ss: [][]char :: readerUrl.readLine().split("=")
-			if(^ss = 2)
-				var currentUrl: []char :: ss[1]
-				do readerUrl.fin()
-				var result: [][][]char :: @regexUrl2.findAll(&, currentUrl)
+			var line: []char :: readerUrl.readLine()
+			do readerUrl.fin()
+			if(line <>& null)
+				var result: [][][]char :: @regexUrl2.findAll(&, line)
 				if(result <>& null)
-					var currentSubumitId: int :: result[0][1].toInt(&)
-					if(submitId <= currentSubumitId)
+					var currentSubmitId: int :: result[0][1].toInt(&)
+					if(submitId < currentSubmitId)
+						; 再ジャッジなどで最新のACが消えても、保存済みのコードと一覧のIDを混在させない。
+						do cui@print("Warning: No.\{problemId} は一覧の提出\{submitId}より新しい提出\{currentSubmitId}を保持します。\n")
+						do @keepPrevious(problemId, currentSubmitId)
 						ret true
+					end if
+					if(submitId = currentSubmitId)
+						do repairSource :: !file@exist(filepath)
+						if(!file@exist(filepathTitle))
+							var repair: file@Writer :: file@makeWriter(filepathTitle, false)
+							if(repair =& null)
+								ret false
+							end if
+							do repair.writeStr(title)
+							do repair.fin()
+						end if
+						if(!repairSource)
+							ret true
+						end if
 					end if
 				end if
 			end if
@@ -305,7 +336,11 @@ func main()
 		end if
 		
 		var dirPath: []char :: "\{@dirSubmissions}\{problemId}/"
+		; 同じ提出のコードだけが欠けている場合は、他のファイルを残す。
 		for i(0, 10)
+			if(repairSource)
+				break i
+			end if
 			if(file@exist(dirPath))
 				if(!file@delDir(dirPath))
 					if(i = 10)
@@ -334,6 +369,9 @@ func main()
 		end if
 		do writer.writeStr(data)
 		do writer.fin()
+		if(repairSource)
+			ret true
+		end if
 		
 		var writerUrl: file@Writer :: file@makeWriter(filepathUrl, false)
 		if(writerUrl =& null)
@@ -353,6 +391,65 @@ func main()
 		do writerTitle.fin()
 		ret true
 	end func
+end func
+
+func openPrevious(filename: []char): file@Reader
+	var path: []char :: @dirSubmissions ~ filename
+	if(!file@exist(path))
+		ret null
+	end if
+	ret file@makeReader(path)
+end func
+
+func keepPrevious(problemId: int, submitId: int)
+	; このプログラムが出力した1件1行の集計から、問題番号と提出IDの両方が一致する行を残す。
+	var row: []char :: ""
+	var reader: file@Reader :: @openPrevious("newestSubmissions.json")
+	if(reader <>& null)
+		var prefix: []char :: "[\{problemId},\{submitId},"
+		while search(true)
+			var line: []char :: reader.readLine()
+			if(line =& null)
+				break search
+			end if
+			do line :: line.trim()
+			if(line.findStr(prefix, -1) = 0)
+				if(line[^line - 1] = ',')
+					do line :: line.sub(0, ^line - 1)
+				end if
+				if(line[^line - 1] = ']')
+					do row :: line
+				end if
+				break search
+			end if
+		end while
+		do reader.fin()
+	end if
+	do @keptRows.add(problemId, row)
+	if(^row = 0)
+		do cui@print("Warning: No.\{problemId} の保存済み提出に対応する集計がないため、この問題を集計から除きます。\n")
+		do @dictSubmitTime.add(problemId, "")
+		do @dictSubmitByte.add(problemId, "")
+	else
+		do @dictSubmitTime.add(problemId, @readStat("times.txt", problemId))
+		do @dictSubmitByte.add(problemId, @readStat("bytes.txt", problemId))
+	end if
+end func
+
+func readStat(filename: []char, problemId: int): []char
+	var reader: file@Reader :: @openPrevious(filename)
+	if(reader =& null)
+		ret ""
+	end if
+	var line: []char
+	for i(1, problemId)
+		do line :: reader.readLine()
+		if(line =& null)
+			break i
+		end if
+	end for
+	do reader.fin()
+	ret line
 end func
 
 func fetchData(url: []char): []char

@@ -87,6 +87,14 @@ function processHtml(filePath, mapping) {
 }
 
 function main() {
+  // 解説がない問題では Markdown の取得を省く。作業ツリーのHTMLには書き込まない。
+  const index = path.join(distDir, 'index.html');
+  const ids = fs.readdirSync(path.join(distDir, 'md'))
+    .filter((file) => /^\d+\.md$/.test(file))
+    .map((file) => file.slice(0, -3));
+  const html = fs.readFileSync(index, 'utf8');
+  fs.writeFileSync(index, html.replace('data-editorials=""', `data-editorials="${ids.join(',')}"`));
+
   const files = walk(distDir);
 
   // 1) 対象アセットをハッシュ名にリネームし、旧->新の対応表を作る

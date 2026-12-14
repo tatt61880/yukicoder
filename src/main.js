@@ -194,6 +194,8 @@
   }
 
   async function appendEditorial(contentsElem, baseUrl, problemId) {
+    const ids = document.getElementById('contents').dataset.editorials;
+    if (ids && !ids.split(',').includes(String(problemId))) return;
     const editorial = await getEditorial(baseUrl, problemId);
     if (editorial === null) return;
 

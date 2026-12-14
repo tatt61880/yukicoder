@@ -69,8 +69,8 @@
     const collator = new Intl.Collator('ja', { numeric: true });
     const compareNumber = (a, b) => a.problemId - b.problemId;
     const tableSort = window.TableSort.create({
-      defaultKey: 'problemId',
-      defaultDirection: 'asc',
+      defaultKey: history.state?.sortKey ?? 'problemId',
+      defaultDirection: history.state?.sortDirection ?? 'asc',
       compareMap: {
         submitId: (a, b) => a.submitId - b.submitId,
         language: (a, b) => collator.compare(a.language, b.language) || compareNumber(a, b),
@@ -132,7 +132,12 @@
       }
     }
 
-    function onSortChange() {
+    function onSortChange(sortKey, sortDirection) {
+      try {
+        history.replaceState({ ...history.state, sortKey, sortDirection }, '');
+      } catch {
+        // 履歴を更新できなくても並べ替えは行う。
+      }
       sortedSubmissions = tableSort.sortItems(submissions);
       tablePager.moveToFirstPage();
       renderSubmissionTable();

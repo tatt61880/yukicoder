@@ -35,6 +35,11 @@ func main()
 	do @regexUrl2 :: regex@makeRegex("/submissions/(\\d+)")
 	assert @regexUrl2 <>& null
 	
+	var pageLink: regex@Regex :: regex@makeRegex("href\\s*=\\s*[\"'](?:[^?\"'<>]*/submissions)?\\?(?:[^\"'<>]*?&(?:amp;)?)?page=(\\d+)[&#\"']")
+	assert pageLink <>& null
+	var knownPage: int :: 0
+	var previousHeader: []char
+	var lastSubmitId: []char
 	var id: int :: 0
 	var dictProblemSubmit: dict<int, int> :: #dict<int, int>
 	do @dictSubmitTitle :: #dict<int, []char>
@@ -62,16 +67,83 @@ func main()
 			end if
 		else
 			var reader: file@Reader :: file@makeReader(filepath)
+			if(reader =& null)
+				do cui@print("Error: 提出一覧のキャッシュを開けません。\n")
+				do lib@exitCode(1)
+				ret
+			end if
 			do reader.delimiter("")
 			do data :: reader.readStr()
+			do reader.fin()
 		end if
 		
-		var result: [][][]char :: @regexUrl.findAll(&, data)
-		if(result =& null)
-			break loop
+		; 同じ行の提出IDとソースへのリンクは一件として扱い、別の行と連結しない。
+		var rows: [][]char :: data.split("</tr>")
+		var header: []char :: null
+		var result: [][][]char :: #[0, 0, 0]char
+		for j(0, ^rows - 1)
+			var rowLinks: [][][]char :: @regexUrl2.findAll(&, rows[j])
+			if(rowLinks =& null)
+				if(rows[j].findStr("/problems/no/", -1) <> -1 & rows[j].findStr("</td>", -1) <> -1)
+					do cui@print("Error: 提出IDのない行があります。[\{url}]\n")
+					do lib@exitCode(1)
+					ret
+				end if
+				skip j
+			end if
+			var matches: [][][]char :: @regexUrl.findAll(&, rows[j])
+			if(matches =& null | ^matches <> 1)
+				do cui@print("Error: 提出一覧の行を解析できません。[\{url}]\n")
+				do lib@exitCode(1)
+				ret
+			end if
+			for k(0, ^rowLinks - 1)
+				if(rowLinks[k][1] <> matches[0][1])
+					do cui@print("Error: 同じ行に異なる提出IDがあります。[\{url}]\n")
+					do lib@exitCode(1)
+					ret
+				end if
+			end for
+			if(^result = 0 & j > 0)
+				var start: int :: rows[j - 1].findStrLast("<tr", -1)
+				if(start <> -1 & rows[j - 1].findStr("</th>", start) <> -1)
+					do header :: rows[j - 1].sub(start, -1) ~ "</tr>"
+				end if
+			end if
+			do result :~ [matches[0]]
+		end for
+		if(data.findStr("</html>", -1) = -1)
+			do cui@print("Error: 提出一覧が途中で切れています。[\{url}]\n")
+			do lib@exitCode(1)
+			ret
 		end if
+		if(^result = 0)
+			; ページ送りを確認できなかった場合だけ、直前の提出表と同じ見出しの空表を認める。
+			if(fetchFlag & id > knownPage & previousHeader <>& null)
+				var pos: int :: data.findStr(previousHeader, -1)
+				var close: int :: data.findStr("</table>", pos)
+				if(pos <> -1 & close > pos & data.sub(pos, close - pos).findStr("</td>", -1) = -1)
+					break loop
+				end if
+			end if
+			do cui@print("Error: 提出一覧を確認できません。集計を中止します。[\{url}]\n")
+			do lib@exitCode(1)
+			ret
+		end if
+		do previousHeader :: header
+		if(lastSubmitId <>& null & result[^result - 1][1] = lastSubmitId)
+			do cui@print("Error: 同じ提出ページが繰り返されました。[\{url}]\n")
+			do lib@exitCode(1)
+			ret
+		end if
+		do lastSubmitId :: result[^result - 1][1]
 		if(fetchFlag)
 			var writer: file@Writer :: file@makeWriter(filepath, false)
+			if(writer =& null)
+				do cui@print("Error: ファイルを開けません。[\{filepath}]\n")
+				do lib@exitCode(1)
+				ret
+			end if
 			do writer.writeStr(data)
 			do writer.fin()
 		end if
@@ -98,6 +170,23 @@ func main()
 			do @dictSubmitTime.add(problemId, time)
 			do @dictSubmitByte.add(problemId, bytes)
 		end for
+		; 古いキャッシュのページ送りでは終了しない。前のページに戻れて、先がなければここまで。
+		if(fetchFlag)
+			var links: [][][]char :: pageLink.findAll(&, data)
+			var hasPrev: bool :: false
+			if(links <>& null)
+				for k(0, ^links - 1)
+					var page: int :: links[k][1].toInt(&)
+					do knownPage :: lib@max(knownPage, page)
+					if(id > 1 & page = id - 1)
+						do hasPrev :: true
+					end if
+				end for
+			end if
+			if(hasPrev & knownPage <= id)
+				break loop
+			end if
+		end if
 	end while
 	
 	if(!@makeDir(@dirSubmissions))

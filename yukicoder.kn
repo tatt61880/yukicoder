@@ -11,6 +11,7 @@ var dictLangExtension: dict<[]char, []char>
 var regexUrl: regex@Regex
 var regexUrl2: regex@Regex
 var maxId: int
+var updateFailed: bool
 
 func main()
 	do file@setCurDir(wnd@exeDir())
@@ -202,7 +203,11 @@ func main()
 		ret
 	end if
 	
-	do dictProblemSubmit.forEach(callback, null)
+	if(!dictProblemSubmit.forEach(callback, null) | @updateFailed)
+		do cui@print("Error: 更新に失敗した提出があるため、集計を中止します。\n")
+		do lib@exitCode(1)
+		ret
+	end if
 	
 	block
 		var writer: file@Writer :: file@makeWriter("submissions/times.txt", false)
@@ -282,7 +287,8 @@ func main()
 		var urlSource: []char :: "\{@yukicoderBase}submissions/\{submitId}/source"
 		do cui@print("No.\{problemId}: ")
 		var data: []char :: @fetchData(urlSource)
-		if(data =& null)
+		if(data =& null | ^data = 0)
+			do @updateFailed :: true
 			do cui@print("Error: Failed to find source code. [\{urlSource}]\n")
 			do lib@exitCode(1)
 			do @pause()
@@ -322,15 +328,27 @@ func main()
 			ret false
 		end if
 		var writer: file@Writer :: file@makeWriter(filepath, false)
+		if(writer =& null)
+			do cui@print("Error: ファイルを開けません。[\{filepath}]\n")
+			ret false
+		end if
 		do writer.writeStr(data)
 		do writer.fin()
 		
 		var writerUrl: file@Writer :: file@makeWriter(filepathUrl, false)
+		if(writerUrl =& null)
+			do cui@print("Error: ファイルを開けません。[\{filepathUrl}]\n")
+			ret false
+		end if
 		do writerUrl.writeStr("[InternetShortcut]\n")
 		do writerUrl.writeStr("URL=\{url}\n")
 		do writerUrl.fin()
 		
 		var writerTitle: file@Writer :: file@makeWriter(filepathTitle, false)
+		if(writerTitle =& null)
+			do cui@print("Error: ファイルを開けません。[\{filepathTitle}]\n")
+			ret false
+		end if
 		do writerTitle.writeStr(title)
 		do writerTitle.fin()
 		ret true

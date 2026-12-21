@@ -220,6 +220,7 @@
     appendExternalLink(contentsElem, '問題リンク: ', getProblemUrl(problemId));
 
     const editorialElem = document.createElement('div');
+    editorialElem.className = 'editorial';
     const submissionElem = document.createElement('div');
     const codeElem = document.createElement('div');
     contentsElem.append(editorialElem, submissionElem, codeElem);
@@ -327,6 +328,20 @@
     header.appendChild(h3);
     contentsElem.appendChild(header);
 
+    const label = document.createElement('label');
+    label.className = 'wrap-option';
+    const wrap = document.createElement('input');
+    wrap.type = 'checkbox';
+    label.append(wrap, '折り返す');
+    header.appendChild(label);
+
+    // Aceの読み込み前や読み込みに失敗した場合も折り返しを切り替えられる。
+    let editor = null;
+    wrap.addEventListener('change', () => {
+      contentsElem.classList.toggle('wrap-lines', wrap.checked);
+      editor?.session.setUseWrapMode(wrap.checked);
+    });
+
     const copyButton = document.createElement('button');
     copyButton.type = 'button';
     copyButton.classList.add('code-copy-button');
@@ -359,8 +374,9 @@
     contentsElem.appendChild(pre);
 
     if (!(await loadAsset('ace-loader'))) return;
-    const editor = await tryElemToKuinEditor(pre);
+    editor = await tryElemToKuinEditor(pre);
     if (editor !== null) {
+      editor.session.setUseWrapMode(wrap.checked);
       editor.setValue(src);
       editor.navigateTo(0, 0);
     }

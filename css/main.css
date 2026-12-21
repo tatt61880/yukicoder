@@ -6,11 +6,9 @@ body {
 }
 
 #contents {
-  min-width: 600px;
   max-width: 1200px;
   padding: 0;
   margin: auto;
-  overflow-x: auto;
   background-color: white;
 }
 
@@ -24,7 +22,7 @@ p {
 
 p.external-url {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 5px;
   align-items: center;
 }
@@ -83,6 +81,7 @@ h4 {
 table.main-table {
   width: calc(100% - 20px);
   margin: 10px;
+  overflow-wrap: anywhere;
   table-layout: fixed;
   border-spacing: 0;
   border-collapse: collapse;
@@ -286,7 +285,8 @@ pre.code {
 
 .code-header {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   align-items: center;
   justify-content: space-between;
   padding-right: 5px;
@@ -295,7 +295,34 @@ pre.code {
 }
 
 .code-header h3 {
+  box-sizing: border-box;
+  flex: 1 0 100%;
   margin-top: 0;
+}
+
+.wrap-option {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 36px;
+  margin-left: auto;
+  cursor: pointer;
+}
+
+.wrap-option input {
+  margin: 0;
+  cursor: pointer;
+}
+
+.wrap-lines .code-plain {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (width > 42em) {
+  .code-header h3 {
+    flex: 1;
+  }
 }
 
 .code-copy-button {
@@ -328,6 +355,22 @@ pre.code {
   margin-top: 1em;
 }
 
+.editorial {
+  overflow-wrap: anywhere;
+}
+
+/* 横に長い対応表をスクロールしても、本文やヘッダーは画面幅に収める。 */
+.editorial table {
+  display: block;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+
+.editorial pre,
+.editorial .katex-display {
+  overflow-x: auto;
+}
+
 pre:has(.language-kuin) {
   padding: 5px 10px;
   margin: 10px 15px;
@@ -358,4 +401,53 @@ pre:has(.language-kuin) {
 .main-table td:nth-child(3) {
   width: 96px;
   text-align: center;
+}
+
+@media (width <= 42em) {
+  table.main-table {
+    width: calc(100% - 8px);
+    margin: 6px 4px;
+  }
+
+  .main-table th,
+  .main-table td {
+    padding: 2px;
+  }
+
+  #total-num {
+    margin-inline: 8px;
+  }
+
+  .main-table th:nth-child(-n + 3),
+  .main-table td:nth-child(-n + 3) {
+    font-size: 0.875rem;
+  }
+
+  .main-table th:nth-child(1) {
+    width: min(4.75em, 20vw);
+  }
+
+  .main-table th:nth-child(2) {
+    width: min(3.35em, 14vw);
+  }
+
+  .main-table th:nth-child(3) {
+    width: min(5.3em, 23.5vw);
+  }
+
+  .main-table td:last-child {
+    line-height: 1.4;
+  }
+
+  .main-table td a {
+    display: inline-block;
+    padding-block: 5px;
+  }
+
+  .main-table .sort-header-button {
+    gap: 2px;
+    min-height: 44px;
+    padding: 2px;
+    text-wrap: balance;
+  }
 }

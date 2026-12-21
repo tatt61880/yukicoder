@@ -108,6 +108,45 @@ a {
   overflow-wrap: anywhere;
 }
 
+.option-label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 10px;
+  margin: 10px 10px 5px;
+  cursor: pointer;
+  user-select: none;
+  background-color: #f0f3ff;
+  border: 1px solid #8a96c8;
+  border-radius: 5px;
+}
+
+.option-label:hover {
+  background-color: #e0e7ff;
+  border-color: #666666;
+}
+
+.option-label:focus-within {
+  outline: 2px solid #6f7fc8;
+  outline-offset: 1px;
+}
+
+.option-label input {
+  margin: 0;
+  cursor: pointer;
+}
+
+.editorial-badge {
+  display: inline-block;
+  padding: 0 0.35em;
+  margin-left: 0.5em;
+  font-size: 0.875rem;
+  color: #124a38;
+  text-wrap: balance;
+  background-color: #def5eb;
+  border-radius: 4px;
+}
+
 a.submit-link {
   display: inline-block;
   padding: 0 15px;

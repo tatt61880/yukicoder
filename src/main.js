@@ -111,6 +111,22 @@
 
     contentsElem.replaceChildren();
 
+    // 公開時に md のファイル名から生成した一覧を使い、問題ごとの通信を避ける。
+    const editorialIds = new Set(document.getElementById('contents').dataset.editorials?.split(',').filter(Boolean));
+    const editorialOnly = document.createElement('input');
+    editorialOnly.type = 'checkbox';
+    if (editorialIds.size > 0) {
+      const label = document.createElement('label');
+      label.className = 'option-label';
+      label.append(editorialOnly, '解説のある問題のみ表示');
+      contentsElem.appendChild(label);
+      editorialOnly.checked = history.state?.editorialOnly === true;
+      editorialOnly.addEventListener('change', () => {
+        saveHistoryValues({ editorialOnly: editorialOnly.checked });
+        resetSubmissionTable();
+      });
+    }
+
     const tablePager = window.TablePager.create(contentsElem, {
       storageKey: 'problemPageSize',
       itemName: '問',
@@ -142,14 +158,9 @@
       },
     });
 
-    // 件数
-    {
-      const p = document.createElement('p');
-      contentsElem.appendChild(p);
-
-      p.textContent = `全${submissionsList.length}問`;
-      p.setAttribute('id', 'total-num');
-    }
+    const totalNum = document.createElement('p');
+    totalNum.id = 'total-num';
+    contentsElem.appendChild(totalNum);
 
     const table = document.createElement('table');
     table.className = 'main-table';
@@ -174,10 +185,19 @@
     const tbody = document.createElement('tbody');
     table.appendChild(tbody);
 
-    let sortedSubmissions = tableSort.sortItems(submissions);
+    let sortedSubmissions;
     tablePager.setOnChange(renderSubmissionTable);
-    renderSubmissionTable();
+    updateSubmissionList();
     bindListPosition(tbody, tablePager);
+
+    function updateSubmissionList() {
+      const items = editorialOnly.checked ? submissions.filter(({ problemId }) => editorialIds.has(String(problemId))) : submissions;
+      sortedSubmissions = tableSort.sortItems(items);
+      totalNum.textContent = editorialOnly.checked
+        ? `解説あり ${items.length}問（全${submissions.length}問）`
+        : `全${submissions.length}問`;
+      renderSubmissionTable();
+    }
 
     function renderSubmissionTable() {
       tbody.replaceChildren();
@@ -192,15 +212,25 @@
 
         const url = `?no=${problemId}`;
         tr.insertCell().appendChild(createInternalLink(url, `No.${problemId}`));
-        tr.insertCell().appendChild(createInternalLink(url, title.trim() ? title : '（空白）'));
+        const titleCell = tr.insertCell();
+        titleCell.appendChild(createInternalLink(url, title.trim() ? title : '（空白）'));
+        if (editorialIds.has(String(problemId))) {
+          const badge = document.createElement('span');
+          badge.className = 'editorial-badge';
+          badge.textContent = '解説あり';
+          titleCell.appendChild(badge);
+        }
       }
     }
 
     function onSortChange(sortKey, sortDirection) {
       saveHistoryValues({ sortKey, sortDirection });
-      sortedSubmissions = tableSort.sortItems(submissions);
+      resetSubmissionTable();
+    }
+
+    function resetSubmissionTable() {
       tablePager.moveToFirstPage();
-      renderSubmissionTable();
+      updateSubmissionList();
     }
   }
 

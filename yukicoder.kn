@@ -528,35 +528,62 @@ func addExtension(language: []char, extension: &[]char)
 	do @dictLangExtension.add(language, extension)
 end func
 
-func appendCodePoint(res: &[]char, v: int)
-	if(v <= 0xFFFF & (v < 0xD800 | 0xDFFF < v))
-		do res :~ [v $ char]
-	else
-		do res :~ "&#\{v};"
+; &# で始まる数値文字参照を読み、末尾のセミコロンまで正しければ i を進める。
+func readCodePoint(str: []char, i: &int): int
+	var start: int :: i + 2
+	var base: int :: 10
+	if(start < ^str & (str[start] = 'x' | str[start] = 'X'))
+		do base :: 16
+		do start :+ 1
 	end if
+	var v: int :: 0
+	for j(start, ^str - 1)
+		var digit: int
+		switch c(str[j])
+		case ';'
+			; JSON に直接書けない制御文字や単独のサロゲートは原文を残す。
+			if(j = start | v < 0x20 | (0xD800 <= v & v <= 0xDFFF))
+				ret -1
+			end if
+			do i :: j + 1
+			ret v
+		case '0' to '9'
+			do digit :: c $ int - '0' $ int
+		case 'a' to 'f'
+			do digit :: c $ int - 'a' $ int + 10
+		case 'A' to 'F'
+			do digit :: c $ int - 'A' $ int + 10
+		default
+			ret -1
+		end switch
+		if(digit >= base)
+			ret -1
+		end if
+		do v :: v * base + digit
+		if(v > 0x10FFFF)
+			ret -1
+		end if
+	end for
+	ret -1
 end func
 
 func unsanitized(str: []char): []char
 	var res: []char :: ""
 	var i: int :: 0
 	while(i < ^str)
-		if(i < ^str - 1 & str[i] = '&')
-			if(str[i + 1] = '#')
-				do i :+ 2
-				var v: int :: 0
-				while(i < ^str & str[i] <> ';')
-					do v :* 10
-					do v :+ str[i] $ int - '0' $ int
-					do i :+ 1
-				end while
-				do @appendCodePoint(&res, v)
-			else
-				do res :~ ['&']
-			end if
-		else
-			do res :~ [str[i]]
+		var v: int :: -1
+		if(i + 1 < ^str & str[i] = '&' & str[i + 1] = '#')
+			do v :: @readCodePoint(str, &i)
 		end if
-		do i :+ 1
+		if(v < 0)
+			do res :~ [str[i]]
+			do i :+ 1
+		elif(v <= 0xFFFF)
+			do res :~ [v $ char]
+		else
+			; BMP 外の文字は escapeSurrogatePairs と同じく10進表記で保存する。
+			do res :~ "&#\{v};"
+		end if
 	end while
 	ret res
 end func

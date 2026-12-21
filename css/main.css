@@ -281,36 +281,69 @@ pre.code {
 .profile {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: 4px 0.65em;
+  gap: 0.375em 1em;
   align-items: center;
-  margin: 10px;
+  padding: 10px;
+  background-color: #ffffff;
 }
 
 .profile-icon {
-  grid-row: span 2;
-  width: 100px;
-  height: auto;
+  grid-row: span 3;
 }
 
 .profile-name {
   margin: 0;
   font-weight: bold;
+  overflow-wrap: anywhere;
 }
 
 .profile-links {
+  padding: 0;
+  margin: 0;
+  line-height: 1.5;
+  list-style: none;
+}
+
+/* 2つ目以降のリンクは、折り返してもアカウント名の左端にそろえる。 */
+.profile-links li {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.8em;
+  align-items: center;
+  padding-inline-start: 2em;
+}
+
+.profile-links .account {
+  gap: 0;
+  max-width: calc(100% + 2em);
+  min-height: 2.25em;
+  margin-inline-start: -2em;
+}
+
+.profile-links .account::after {
+  margin-inline-start: 0.2em;
+}
+
+.profile-links :where(img) {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 1em;
+  object-fit: contain;
+}
+
+.profile-sites {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 2px 0.65em;
   align-items: baseline;
-  margin: 0;
-  line-height: 1.5;
 }
 
-.profile-links dt {
+.profile-sites dt {
   text-align: right;
 }
 
-.profile-links dd {
+.profile-sites dd {
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.8em;
@@ -345,12 +378,9 @@ pre.code {
 @media (width <= 42em) {
   .profile-icon {
     grid-row: auto;
-    justify-self: end;
-    width: 56px;
   }
 
   .profile-links {
-    grid-template-columns: subgrid;
     grid-column: 1 / -1;
   }
 }

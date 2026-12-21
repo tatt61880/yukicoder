@@ -48,3 +48,7 @@ Python 3 を使う場合は、リポジトリのルートで `python -m http.ser
 [`make`](Makefile) は `npm run lint` に続いて `yukicoder.exe` を実行し、提出データも更新します。`vendor/` がない場合は、PHP 版で使う `cebe/markdown` も Composer で自動的に導入します。
 
 `main` にプッシュすると [GitHub Actions](.github/workflows/pages-hash.yml) がコミット済みのファイルを GitHub Pages に公開します。
+
+## 作者欄のロゴ
+
+[X](https://about.x.com/ja/who-we-are/brand-toolkit)、[Bluesky](https://bsky.social/about/support/icons)、[GitHub](https://brand.github.com/foundations/logo) のロゴの権利は各社に帰属します。

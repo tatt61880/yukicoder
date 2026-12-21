@@ -181,7 +181,7 @@ pre.code {
   border-color: #666666;
 }
 
-.editorial-retry button:disabled {
+.editorial-retry button[aria-disabled='true'] {
   cursor: progress;
   background-color: #eeeeee;
 }

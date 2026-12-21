@@ -271,16 +271,19 @@
     const retry = document.createElement('button');
     retry.type = 'button';
     retry.textContent = '解説を再読み込み';
-    retry.addEventListener('click', async () => {
-      retry.disabled = true;
+    retry.addEventListener('click', async (event) => {
+      // disabled にすると再読み込み中にフォーカスを失う。
+      if (retry.hasAttribute('aria-disabled')) return;
+      retry.setAttribute('aria-disabled', 'true');
       message.textContent = '解説を読み込んでいます。';
       const text = await getEditorial(baseUrl, problemId);
       if (text === null) {
         message.textContent = errorMessage;
-        retry.disabled = false;
+        retry.removeAttribute('aria-disabled');
         return;
       }
-      await renderEditorial(contentsElem, text);
+      const focusHeading = event.detail === 0 && document.activeElement === retry;
+      await renderEditorial(contentsElem, text, focusHeading);
     });
 
     const p = document.createElement('p');
@@ -289,13 +292,17 @@
     contentsElem.appendChild(p);
   }
 
-  async function renderEditorial(contentsElem, editorial) {
+  async function renderEditorial(contentsElem, editorial, focusHeading = false) {
     const h3 = document.createElement('h3');
     h3.textContent = '解説';
     const div = document.createElement('div');
     div.className = 'editorial-text';
     div.textContent = editorial;
     contentsElem.replaceChildren(h3, div, document.createElement('hr'));
+    if (focusHeading) {
+      h3.tabIndex = -1;
+      h3.focus();
+    }
 
     const mathReady = loadMath();
     if ((await loadAsset('markdown-script')) && typeof window.markdownit === 'function') {

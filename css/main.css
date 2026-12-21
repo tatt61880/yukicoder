@@ -155,6 +155,34 @@ pre.code {
   white-space: pre-wrap;
 }
 
+.editorial-retry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  align-items: center;
+}
+
+.editorial-retry button {
+  min-height: 40px;
+  padding: 5px 10px;
+  font: inherit;
+  color: #000055;
+  cursor: pointer;
+  background-color: #f0f3ff;
+  border: 1px solid #8a96c8;
+  border-radius: 4px;
+}
+
+.editorial-retry button:hover {
+  background-color: #e0e7ff;
+  border-color: #666666;
+}
+
+.editorial-retry button:disabled {
+  cursor: progress;
+  background-color: #eeeeee;
+}
+
 #total-num {
   display: flex;
   flex-wrap: wrap;

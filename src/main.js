@@ -241,14 +241,44 @@
     const ids = document.getElementById('contents').dataset.editorials;
     if (ids && !ids.split(',').includes(String(problemId))) return;
     const editorial = await getEditorial(baseUrl, problemId);
-    if (editorial === null) return;
+    if (editorial !== null) return renderEditorial(contentsElem, editorial);
 
+    // 公開用の解説一覧がない環境では、未執筆と取得失敗を区別できない。
+    if (!ids) return;
+    const errorMessage = '解説の読み込みに失敗しました。';
+    const message = document.createElement('span');
+    message.className = 'data-load-error';
+    message.setAttribute('role', 'status');
+    message.textContent = errorMessage;
+
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.textContent = '解説を再読み込み';
+    retry.addEventListener('click', async () => {
+      retry.disabled = true;
+      message.textContent = '解説を読み込んでいます。';
+      const text = await getEditorial(baseUrl, problemId);
+      if (text === null) {
+        message.textContent = errorMessage;
+        retry.disabled = false;
+        return;
+      }
+      await renderEditorial(contentsElem, text);
+    });
+
+    const p = document.createElement('p');
+    p.className = 'editorial-retry';
+    p.append(message, retry);
+    contentsElem.appendChild(p);
+  }
+
+  async function renderEditorial(contentsElem, editorial) {
     const h3 = document.createElement('h3');
     h3.textContent = '解説';
     const div = document.createElement('div');
     div.className = 'editorial-text';
     div.textContent = editorial;
-    contentsElem.append(h3, div, document.createElement('hr'));
+    contentsElem.replaceChildren(h3, div, document.createElement('hr'));
 
     const mathReady = loadMath();
     if ((await loadAsset('markdown-script')) && typeof window.markdownit === 'function') {

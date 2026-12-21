@@ -4,8 +4,20 @@
   const pageTitle = 'tatt61880によるyukicoderでのACコード';
 
   document.addEventListener('DOMContentLoaded', onloadApp);
+  document.addEventListener('focusin', revealFocus);
   return;
   // ==========================================================================
+
+  function revealFocus(event) {
+    const target = event.target;
+    if (!target.matches(':focus-visible')) return;
+
+    // 横にスクロールした後のTab移動で、リンクやボタンの一部だけが見える場合がある。
+    const { left, right } = target.getBoundingClientRect();
+    if (left < 0 || right > document.documentElement.clientWidth) {
+      target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }
 
   async function onloadApp() {
     const urlQueryParams = analyzeUrl();

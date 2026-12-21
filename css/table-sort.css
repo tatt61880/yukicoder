@@ -1,9 +1,5 @@
 @charset "UTF-8";
 
-.sort-header {
-  padding: 0;
-}
-
 /* table sort */
 .sort-header-button {
   box-sizing: border-box;
@@ -22,8 +18,13 @@
   border: none;
 }
 
+.sort-header-button span {
+  overflow-wrap: anywhere;
+}
+
 .sort-icon {
   display: inline-flex;
+  flex: none;
   flex-direction: column;
   gap: 1px;
   align-items: center;

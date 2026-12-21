@@ -34,6 +34,53 @@
     contentsElem.append(loadingMessage);
   }
 
+  function saveHistoryValues(values) {
+    try {
+      history.replaceState({ ...history.state, ...values }, '');
+    } catch {
+      // 閲覧履歴を更新できない場合もリンクや表示設定の操作を妨げない。
+    }
+  }
+
+  function bindListPosition(tbody, tablePager) {
+    tbody.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+      const link = event.target.closest('a:not([target])');
+      if (link === null) return;
+
+      const top = link.getBoundingClientRect().top;
+      saveHistoryValues({ listPosition: { beginIndex: tablePager.getBeginIndex(), href: link.href, top } });
+    });
+
+    // 一覧を再構築した場合と、ブラウザーがページ全体を復元した場合の両方に対応する。
+    restorePosition();
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) restorePosition();
+    });
+
+    function restorePosition() {
+      const saved = history.state?.listPosition;
+      if (!saved) return;
+      saveHistoryValues({ listPosition: null });
+      if (saved.beginIndex !== tablePager.getBeginIndex() || !Number.isFinite(saved.top)) return;
+
+      const link = Array.from(tbody.querySelectorAll('a:not([target])')).find((a) => a.href === saved.href);
+      if (!link) return;
+
+      requestAnimationFrame(() => {
+        if (!link.isConnected) return;
+        const { top, height } = link.getBoundingClientRect();
+        const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+        if (saved.top < headerBottom || saved.top + height > window.innerHeight) {
+          link.scrollIntoView({ block: 'center', inline: 'nearest' });
+        } else {
+          window.scrollBy(0, top - saved.top);
+        }
+      });
+    }
+  }
+
   // ACコード一覧
   async function appendAcList(contentsElem, baseUrl) {
     const submissionsList = await getSubmissionsList(baseUrl);
@@ -114,6 +161,7 @@
     let sortedSubmissions = tableSort.sortItems(submissions);
     tablePager.setOnChange(renderSubmissionTable);
     renderSubmissionTable();
+    bindListPosition(tbody, tablePager);
 
     function renderSubmissionTable() {
       tbody.replaceChildren();
@@ -133,11 +181,7 @@
     }
 
     function onSortChange(sortKey, sortDirection) {
-      try {
-        history.replaceState({ ...history.state, sortKey, sortDirection }, '');
-      } catch {
-        // 履歴を更新できなくても並べ替えは行う。
-      }
+      saveHistoryValues({ sortKey, sortDirection });
       sortedSubmissions = tableSort.sortItems(submissions);
       tablePager.moveToFirstPage();
       renderSubmissionTable();

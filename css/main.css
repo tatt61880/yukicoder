@@ -337,6 +337,9 @@ pre.code {
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 2px 0.65em;
   align-items: baseline;
+  padding-block-start: 0.5em;
+  margin-block-start: 0.125em;
+  border-block-start: 1px solid #9aa6cf;
 }
 
 .profile-sites dt {

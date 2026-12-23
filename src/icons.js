@@ -204,6 +204,165 @@
     ctx.restore();
   }
 
+  function book(t) {
+    // 表紙と各ページを背の周りで順に開く。
+    const turn = ease((t - 0.75) / 0.73);
+    ctx.save();
+    ctx.translate(-53 * (1 - turn), 46);
+    ctx.fillStyle = '#cedced';
+    ctx.beginPath();
+    ctx.ellipse(53 * (1 - turn), 74, 68 + 62 * turn, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    function sheet(width, color, lift = 0) {
+      ctx.save();
+      ctx.transform(width, -lift, 0, 1, 0, 0);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(48, -21, 106, -8);
+      ctx.lineTo(106, 69);
+      ctx.quadraticCurveTo(52, 55, 0, 76);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (const dir of [1, -1]) {
+      if (dir === -1 && turn < 0.5) continue;
+      ctx.save();
+      ctx.scale(dir === 1 ? 1 : Math.cos(turn * Math.PI), 1);
+      for (const [i, color] of ['#194e83', '#4886bd', '#dfebf7', '#b3cfe6', '#fffefd'].entries()) {
+        if (i > 0) ctx.translate(0, -2.5);
+        sheet(1, color);
+      }
+      ctx.fillStyle = '#27699e';
+      if (dir === 1) {
+        // 解説の挿絵
+        ctx.strokeStyle = '#718eb4';
+        ctx.lineWidth = 2;
+        for (const [x, y] of [
+          [32, 30],
+          [78, 30],
+        ]) {
+          ctx.beginPath();
+          ctx.moveTo(55, 7);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        }
+        for (const [x, y] of [
+          [55, 7],
+          [32, 30],
+          [78, 30],
+        ]) {
+          ctx.beginPath();
+          ctx.arc(x, y, 7, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+      } else {
+        ctx.save();
+        ctx.scale(-1, 1);
+        ctx.font = 'bold 16px system-ui, sans-serif';
+        ctx.fillText('解説', -90, 10);
+        ctx.restore();
+      }
+      ctx.strokeStyle = '#b8cde3';
+      ctx.lineWidth = 3;
+      for (let y = dir === 1 ? 51 : 26; y < 55; y += 9) {
+        ctx.beginPath();
+        ctx.moveTo(16, y + 2);
+        ctx.quadraticCurveTo(48, y - 5, 91, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    for (let i = 2; i >= 0; i--) {
+      const a = ease((t - 0.75 - i * 0.18) / 0.73) * Math.PI;
+      if (a === Math.PI) continue;
+      ctx.save();
+      ctx.translate(0, -10);
+      const width = Math.cos(a);
+      const lift = Math.sin(a) * 0.45;
+      sheet(width, i === 0 ? '#215f99' : i === 1 ? '#d8e8fb' : '#edf6ff', lift);
+      if (i === 0 && width > 0) {
+        ctx.transform(width, -lift, 0, 1, 0, 0);
+        ctx.fillStyle = '#fff3b7';
+        ctx.font = 'bold 22px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('解説', 53, 32);
+        ctx.fillRect(21, 43, 64, 2);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function idea(t) {
+    const light = ease((t - 2.81) / 0.32);
+    if (!light) return;
+    ctx.save();
+    ctx.translate(128, -63 - light * 20);
+    ctx.scale(light, light);
+    const glow = ctx.createRadialGradient(0, 0, 14, 0, 0, 57);
+    glow.addColorStop(0, '#ffd956');
+    glow.addColorStop(1, '#ffe18a00');
+    ctx.fillStyle = glow;
+    ctx.fillRect(-57, -57, 114, 114);
+    ctx.strokeStyle = '#ec980f';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 3;
+    ctx.fillStyle = '#fff8a6';
+    ctx.beginPath();
+    ctx.arc(0, 0, 17, 0.8, Math.PI - 0.8, true);
+    ctx.lineTo(-7, 22);
+    ctx.lineTo(7, 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#506988';
+    ctx.fillRect(-7, 23, 14, 5);
+    ctx.fillRect(-4, 29, 8, 4);
+    for (let i = -3; i <= 3; i++) {
+      const a = (i * Math.PI) / 5;
+      const r = 35 + 2 * Math.cos(9 * t);
+      ctx.beginPath();
+      ctx.moveTo(25 * Math.sin(a), -25 * Math.cos(a));
+      ctx.lineTo(r * Math.sin(a), -r * Math.cos(a));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function read(t) {
+    ctx.fillStyle = '#edf5fd';
+    ctx.fillRect(-196, -154, 392, 308);
+    const open = ease((t - 0.57) / 0.94);
+    const think = ease((t - 1.89) / 0.54);
+    const spark = ease((t - 2.7) / 0.37);
+    const bow = open + 0.6 * think;
+    ctx.fillStyle = '#cbdced';
+    for (const [x, y, size] of [
+      [-130, 55, 40],
+      [0, 44, 84],
+      [130, 48, 24],
+    ]) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, size, 0.23 * size, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    figure(0, 0, 30 + bow * 5, 56, 0.035 * bow);
+    figure(1, -130, 45 + bow * 5, 56 * ratio, 0.14 * bow);
+    ctx.save();
+    ctx.scale(-1, 1);
+    figure(2, -130, 37 + bow * 5 - 22 * spark, 56 * ratio ** 2, 0.2 * bow * (1 - spark));
+    ctx.restore();
+    book(t);
+    idea(t);
+  }
+
+  bind('.profile-icon', 5.09, 3.62, read);
+
   function snow(t) {
     const sky = ctx.createLinearGradient(0, -154, 0, 110);
     sky.addColorStop(0, '#4790c9');

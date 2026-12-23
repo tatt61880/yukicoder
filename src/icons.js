@@ -25,12 +25,13 @@
         },
         { once: true },
       );
-    button.addEventListener('click', () => {
+    button.addEventListener('click', (clickEvent) => {
       if (dialog.open) return;
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const controller = new AbortController();
       const { signal } = controller;
       const rect = icon.getBoundingClientRect();
+      dialog.classList.toggle('from-pointer', clickEvent.detail > 0);
       dialog.showModal();
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;

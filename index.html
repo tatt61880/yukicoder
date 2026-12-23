@@ -39,13 +39,16 @@
   <script defer src="./lib/table-sort.js"></script>
 
   <script defer src="./src/header.js"></script>
+  <script defer src="./src/icons.js"></script>
   <script defer src="./src/main.js"></script>
 </head>
 
 <body>
   <div id="contents" data-editorials="">
     <header class="page-header">
-      <img src="./images/apple-touch-icon.png?2026.05.01" width="40" height="40" alt="">
+      <button type="button" class="icon-button logo-icon" aria-label="3体が雪を振り払うアニメーションを再生" disabled>
+        <img src="./images/apple-touch-icon.png?2026.05.01" width="40" height="40" alt="">
+      </button>
       <h1><a id="page-title">tatt61880によるyukicoderでのACコード</a></h1>
     </header>
 
@@ -108,6 +111,9 @@
       </div>
     </footer>
   </div>
+  <dialog class="icon-show" aria-label="アニメーション（タップまたはEscで閉じる）">
+    <canvas></canvas>
+  </dialog>
 </body>
 
 </html>

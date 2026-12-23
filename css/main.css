@@ -580,7 +580,7 @@ pre:has(.language-kuin) {
 
   .main-table th,
   .main-table td {
-    padding: 2px;
+    padding: 2px 0.25em;
   }
 
   #total-num {
@@ -597,14 +597,15 @@ pre:has(.language-kuin) {
   }
 
   .main-table th:nth-child(2) {
-    width: min(3.35em, 14vw);
+    width: min(3.4em, 15vw);
   }
 
   .main-table th:nth-child(3) {
-    width: min(5.3em, 23.5vw);
+    width: min(5.4em, 24vw);
   }
 
   .main-table td:last-child {
+    padding-inline: 0.5em;
     line-height: 1.4;
   }
 
@@ -616,7 +617,7 @@ pre:has(.language-kuin) {
   .main-table .sort-header-button {
     gap: 2px;
     min-height: 44px;
-    padding: 2px;
+    padding: 2px 0.25em;
     text-wrap: balance;
   }
 }

@@ -338,6 +338,11 @@
     if ((await loadAsset('markdown-script')) && typeof window.markdownit === 'function') {
       const editorialEscaped = editorial.replaceAll('\\(', '\\\\(').replaceAll('\\)', '\\\\)');
       div.innerHTML = window.markdownit().render(editorialEscaped);
+      for (const link of div.querySelectorAll('a[href]')) {
+        if ((link.protocol === 'https:' || link.protocol === 'http:') && link.origin !== location.origin) {
+          link.relList.add('external');
+        }
+      }
       div.classList.remove('editorial-text');
     }
 
@@ -444,9 +449,11 @@
       const a = document.createElement('a');
       a.href = url;
       a.target = '_blank';
-      a.rel = 'noopener noreferrer';
+      a.rel = 'external noopener noreferrer';
 
-      appendUrlTextWithBreaks(a, urlText);
+      const text = document.createElement('span');
+      appendUrlTextWithBreaks(text, urlText);
+      a.appendChild(text);
       elem.appendChild(a);
     }
   }

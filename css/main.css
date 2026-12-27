@@ -410,7 +410,8 @@ pre.code {
   margin: 0;
 }
 
-.profile-links a {
+.profile-links a,
+.external-url a {
   display: flex;
   gap: 0.2em;
   align-items: center;
@@ -418,12 +419,14 @@ pre.code {
   text-underline-offset: 0.15em;
 }
 
-.profile-links a[target='_blank']::after {
+.profile-links a[target='_blank']::after,
+a[rel~='external']::after {
   content: '↗';
 }
 
 @supports (mask: none) {
-  .profile-links a[target='_blank']::after {
+  .profile-links a[target='_blank']::after,
+  a[rel~='external']::after {
     flex: none;
     width: 1em;
     height: 1em;
@@ -435,6 +438,13 @@ pre.code {
     mask-position: center;
     mask-size: contain;
   }
+}
+
+.main-table a[rel~='external']::after,
+.editorial a[rel~='external']::after {
+  display: inline-block;
+  margin-inline-start: 0.2em;
+  vertical-align: -0.15em;
 }
 
 @media (width <= 42em) {
@@ -561,6 +571,10 @@ pre:has(.language-kuin) {
   text-align: center;
 }
 
+.main-table td:first-child a {
+  white-space: nowrap;
+}
+
 /* 言語 */
 .main-table th:nth-child(2),
 .main-table td:nth-child(2) {
@@ -596,7 +610,7 @@ pre:has(.language-kuin) {
   }
 
   .main-table th:nth-child(1) {
-    width: min(4.75em, 20vw);
+    width: min(5.75em, 25vw);
   }
 
   .main-table th:nth-child(2) {

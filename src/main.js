@@ -34,6 +34,11 @@
       appendLoadingMessage(contentsElem);
       await appendAcList(contentsElem, baseUrl);
     } else {
+      // 「戻る」で同じ詳細を再表示しても、その履歴に保存した一覧の条件を使う。
+      restoreListSettings(problemId);
+      document.querySelector('a.logo-icon')?.addEventListener('click', (event) => {
+        if (isSameTabClick(event)) passListSettings(problemId);
+      });
       await appendSubmissionInfo(contentsElem, baseUrl, problemId);
     }
   }
@@ -54,9 +59,35 @@
     }
   }
 
+  function isSameTabClick(event) {
+    return !event.defaultPrevented && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+  }
+
+  // sessionStorage は同じタブの次のページへ条件を渡すときだけ使い、受け取った条件は各ページの履歴に残す。
+  function passListSettings(problemId) {
+    const { sortKey, sortDirection, editorialOnly } = history.state ?? {};
+    try {
+      sessionStorage.setItem('yukicoderList', JSON.stringify({ problemId, sortKey, sortDirection, editorialOnly }));
+    } catch {
+      // 保存できなくても問題番号から該当行に移動できる。
+    }
+  }
+
+  function restoreListSettings(problemId, editorialIds = null) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('yukicoderList'));
+      sessionStorage.removeItem('yukicoderList');
+      if (saved?.problemId !== problemId) return;
+      const { sortKey, sortDirection, editorialOnly } = saved;
+      saveHistoryValues({ sortKey, sortDirection, editorialOnly: editorialOnly && (editorialIds === null || editorialIds.has(problemId)) });
+    } catch {
+      // 表示条件を読み込めない場合は通常の一覧を使う。
+    }
+  }
+
   function bindListPosition(tbody, tablePager) {
     tbody.addEventListener('click', (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (!isSameTabClick(event)) return;
 
       const link = event.target.closest('a:not([target])');
       if (link === null) return;
@@ -65,14 +96,7 @@
       const column = link.closest('td').cellIndex;
       saveHistoryValues({ listPosition: { beginIndex: tablePager.getBeginIndex(), href: link.href, column, top } });
 
-      // アイコンから開く一覧は新しい履歴になるので、同じタブで選んだ表示条件も引き継ぐ。
-      const problemId = new URL(link.href).searchParams.get('no');
-      const { sortKey, sortDirection, editorialOnly } = history.state ?? {};
-      try {
-        sessionStorage.setItem('yukicoderList', JSON.stringify({ problemId, sortKey, sortDirection, editorialOnly }));
-      } catch {
-        // 保存できなくても問題番号から該当行に移動できる。
-      }
+      passListSettings(new URL(link.href).searchParams.get('no'));
     });
 
     // 一覧を再構築した場合と、ブラウザーがページ全体を復元した場合の両方に対応する。
@@ -111,16 +135,7 @@
     const problemId = url.searchParams.get('list');
     if (problemId === null) return null;
 
-    try {
-      const saved = JSON.parse(sessionStorage.getItem('yukicoderList'));
-      sessionStorage.removeItem('yukicoderList');
-      if (saved?.problemId === problemId) {
-        const { sortKey, sortDirection, editorialOnly } = saved;
-        saveHistoryValues({ sortKey, sortDirection, editorialOnly: editorialOnly && editorialIds.has(problemId) });
-      }
-    } catch {
-      // 表示条件を読み込めない場合は通常の一覧を使う。
-    }
+    restoreListSettings(problemId, editorialIds);
 
     // 以降のページ切り替えや「戻る」では履歴の位置を優先する。
     url.searchParams.delete('list');

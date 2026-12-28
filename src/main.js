@@ -64,6 +64,15 @@
       const top = link.getBoundingClientRect().top;
       const column = link.closest('td').cellIndex;
       saveHistoryValues({ listPosition: { beginIndex: tablePager.getBeginIndex(), href: link.href, column, top } });
+
+      // アイコンから開く一覧は新しい履歴になるので、同じタブで選んだ表示条件も引き継ぐ。
+      const problemId = new URL(link.href).searchParams.get('no');
+      const { sortKey, sortDirection, editorialOnly } = history.state ?? {};
+      try {
+        sessionStorage.setItem('yukicoderList', JSON.stringify({ problemId, sortKey, sortDirection, editorialOnly }));
+      } catch {
+        // 保存できなくても問題番号から該当行に移動できる。
+      }
     });
 
     // 一覧を再構築した場合と、ブラウザーがページ全体を復元した場合の両方に対応する。
@@ -97,6 +106,32 @@
     }
   }
 
+  function takeListProblemId(editorialIds) {
+    const url = new URL(location.href);
+    const problemId = url.searchParams.get('list');
+    if (problemId === null) return null;
+
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('yukicoderList'));
+      sessionStorage.removeItem('yukicoderList');
+      if (saved?.problemId === problemId) {
+        const { sortKey, sortDirection, editorialOnly } = saved;
+        saveHistoryValues({ sortKey, sortDirection, editorialOnly: editorialOnly && editorialIds.has(problemId) });
+      }
+    } catch {
+      // 表示条件を読み込めない場合は通常の一覧を使う。
+    }
+
+    // 以降のページ切り替えや「戻る」では履歴の位置を優先する。
+    url.searchParams.delete('list');
+    try {
+      history.replaceState(history.state, '', url);
+    } catch {
+      // URLを変更できない環境でも該当する問題を表示する。
+    }
+    return problemId;
+  }
+
   // ACコード一覧
   async function appendAcList(contentsElem, baseUrl) {
     const submissionsList = await getSubmissionsList(baseUrl);
@@ -113,6 +148,7 @@
 
     // 公開時に md のファイル名から生成した一覧を使い、問題ごとの通信を避ける。
     const editorialIds = new Set(document.getElementById('contents').dataset.editorials?.split(',').filter(Boolean));
+    const listProblemId = takeListProblemId(editorialIds);
     const editorialOnly = document.createElement('input');
     editorialOnly.type = 'checkbox';
     if (editorialIds.size > 0) {
@@ -187,16 +223,24 @@
 
     let sortedSubmissions;
     tablePager.setOnChange(renderSubmissionTable);
-    updateSubmissionList();
+    updateSubmissionList(listProblemId);
     bindListPosition(tbody, tablePager);
 
-    function updateSubmissionList() {
+    function updateSubmissionList(targetId = null) {
       const items = editorialOnly.checked ? submissions.filter(({ problemId }) => editorialIds.has(String(problemId))) : submissions;
       sortedSubmissions = tableSort.sortItems(items);
       totalNum.textContent = editorialOnly.checked
         ? `解説あり ${items.length}問（全${submissions.length}問）`
         : `全${submissions.length}問`;
+      const index = targetId === null ? -1 : sortedSubmissions.findIndex(({ problemId }) => String(problemId) === targetId);
+      if (index >= 0) tablePager.moveToIndex(index);
       renderSubmissionTable();
+      if (index >= 0) {
+        const row = tbody.rows[index - tablePager.getBeginIndex()];
+        const link = row.querySelector('a:not([target])');
+        link.focus({ preventScroll: true });
+        link.scrollIntoView({ block: 'center', inline: 'nearest' });
+      }
     }
 
     function renderSubmissionTable() {

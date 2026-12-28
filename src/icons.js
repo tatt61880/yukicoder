@@ -15,6 +15,7 @@
 
   function bind(selector, duration, still, draw) {
     const button = document.querySelector(selector);
+    if (!button) return;
     const icon = button.querySelector('img');
     if (icon.naturalWidth) button.disabled = false;
     else
@@ -424,5 +425,5 @@
     badge(-94, t - 3.02);
   }
 
-  bind('.logo-icon', 5.16, 3.68, snow);
+  bind('button.logo-icon', 5.16, 3.68, snow);
 })();

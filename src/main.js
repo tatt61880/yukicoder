@@ -363,7 +363,7 @@
     }
 
     const h3 = document.createElement('h3');
-    h3.textContent = '提出したソースコード (言語: Kuin)';
+    h3.textContent = 'ソースコード (言語: Kuin)';
 
     const header = document.createElement('div');
     header.className = 'code-header';

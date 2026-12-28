@@ -84,7 +84,7 @@ EOD;
   print <<< EOD
 <!-- ====================================================================== -->
 <hr>
-<h2>提出したソースコード (言語: Kuin)</h2>
+<h2>ソースコード (言語: Kuin)</h2>
 <div>
   <pre id="code">$kuin_src</pre>
   <p class="narrow">提出URL: <a href="$submissions_url">$submissions_url</a></p>

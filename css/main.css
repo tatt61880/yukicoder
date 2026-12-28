@@ -619,25 +619,21 @@ pre:has(.language-kuin) {
 /* 提出ID */
 .main-table th:nth-child(1),
 .main-table td:nth-child(1) {
-  width: 100px;
+  width: max(100px, 5.75em);
   text-align: center;
-}
-
-.main-table td:first-child a {
-  white-space: nowrap;
 }
 
 /* 言語 */
 .main-table th:nth-child(2),
 .main-table td:nth-child(2) {
-  width: 70px;
+  width: max(70px, 3.4em);
   text-align: center;
 }
 
 /* 問題番号 */
 .main-table th:nth-child(3),
 .main-table td:nth-child(3) {
-  width: 96px;
+  width: max(96px, 5.4em);
   text-align: center;
 }
 
@@ -649,7 +645,7 @@ pre:has(.language-kuin) {
 
   .main-table th,
   .main-table td {
-    padding: 2px 0.25em;
+    padding: 2px;
   }
 
   #total-num {
@@ -662,7 +658,7 @@ pre:has(.language-kuin) {
   }
 
   .main-table th:nth-child(1) {
-    width: min(5.75em, 25vw);
+    width: min(5.75em, 27vw);
   }
 
   .main-table th:nth-child(2) {

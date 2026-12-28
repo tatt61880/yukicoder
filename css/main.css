@@ -492,18 +492,27 @@ a[rel~='external']::after {
 .code-header {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: 4px;
   align-items: center;
-  justify-content: space-between;
-  padding-right: 5px;
   margin-top: 5px;
-  background-color: #c0cbff;
 }
 
 .code-header h3 {
   box-sizing: border-box;
-  flex: 1 0 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 5px;
   margin-top: 0;
+}
+
+.code-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-right: 5px;
+  margin-left: auto;
 }
 
 .wrap-option {
@@ -511,7 +520,6 @@ a[rel~='external']::after {
   gap: 4px;
   align-items: center;
   min-height: 36px;
-  margin-left: auto;
   cursor: pointer;
 }
 
@@ -523,12 +531,6 @@ a[rel~='external']::after {
 .wrap-lines .code-plain {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-}
-
-@media (width > 42em) {
-  .code-header h3 {
-    flex: 1;
-  }
 }
 
 .code-copy-button {

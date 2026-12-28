@@ -419,6 +419,7 @@
     const wrap = document.createElement('input');
     wrap.type = 'checkbox';
     label.append(wrap, '折り返す');
+    header.appendChild(label);
 
     // Aceの読み込み前や読み込みに失敗した場合も折り返しを切り替えられる。
     let editor = null;
@@ -432,10 +433,11 @@
     copyButton.classList.add('code-copy-button');
     copyButton.textContent = 'Copy';
 
-    const controls = document.createElement('div');
-    controls.className = 'code-controls';
-    controls.append(label, copyButton);
-    header.appendChild(controls);
+    const copyArea = document.createElement('div');
+    copyArea.className = 'code-copy';
+    copyArea.dataset.firstLine = src.split('\n', 1)[0];
+    copyArea.appendChild(copyButton);
+    contentsElem.appendChild(copyArea);
 
     copyButton.addEventListener('click', async () => {
       try {

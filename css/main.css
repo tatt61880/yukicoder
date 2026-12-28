@@ -277,14 +277,19 @@ a:focus-visible {
 pre.code {
   margin: 0;
   line-height: 1.25;
+  isolation: isolate;
+}
+
+.code-plain,
+.code-copy::after {
+  font-family: Monaco, Menlo, 'Ubuntu Mono', Consolas, source-code-pro, monospace;
+  font-size: 16px;
+  tab-size: 4;
 }
 
 .code-plain {
   padding: 0 10px;
   overflow-x: auto;
-  font-family: Monaco, Menlo, 'Ubuntu Mono', Consolas, source-code-pro, monospace;
-  font-size: 16px;
-  tab-size: 4;
 }
 
 /* 末尾が改行なら、Ace と同じく最後の空行にも高さを持たせる。 */
@@ -505,21 +510,13 @@ a[rel~='external']::after {
   margin-top: 0;
 }
 
-.code-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  align-items: center;
-  justify-content: flex-end;
-  margin-right: 5px;
-  margin-left: auto;
-}
-
 .wrap-option {
   display: inline-flex;
   gap: 4px;
   align-items: center;
   min-height: 36px;
+  margin-right: 5px;
+  margin-left: auto;
   cursor: pointer;
 }
 
@@ -533,17 +530,38 @@ a[rel~='external']::after {
   white-space: pre-wrap;
 }
 
+/* 先頭行と行番号の幅を確保し、Copy と重なる場合だけボタンを上の行に置く。 */
+.code-copy {
+  --copy-height: 20px;
+
+  display: flex;
+  flex-flow: row-reverse wrap;
+  margin-bottom: calc(-1 * var(--copy-height));
+}
+
+.code-copy::after {
+  box-sizing: border-box;
+  visibility: hidden;
+  max-width: 100%;
+  height: var(--copy-height);
+  padding-left: 5em;
+  overflow: hidden;
+  white-space: pre;
+  content: attr(data-first-line);
+}
+
 .code-copy-button {
-  min-width: 80px;
-  min-height: 36px;
-  padding: 2px 10px;
-  font-size: 1rem;
+  z-index: 1;
+  min-width: 4.8em;
+  min-height: var(--copy-height);
+  padding: 0 4px;
+  font-size: 0.75rem;
   font-weight: bold;
   color: #666666;
   cursor: pointer;
-  background-color: #f5f5f5;
+  background-color: #ffffff;
   border: 1px solid #cccccc;
-  border-radius: 5px;
+  border-radius: 0 4px;
 }
 
 .code-copy-button:hover {

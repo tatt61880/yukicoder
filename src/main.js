@@ -544,7 +544,7 @@
     editor.setOptions({
       maxLines: 10000,
       autoScrollEditorIntoView: true,
-      fontSize: '16px',
+      fontSize: '14px',
     });
     editor.resize();
     return editor;

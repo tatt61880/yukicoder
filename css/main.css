@@ -500,13 +500,13 @@ a[rel~='external']::after {
   gap: 4px;
   align-items: center;
   margin-top: 5px;
+  background-color: #c0cbff;
 }
 
 .code-header h3 {
   box-sizing: border-box;
   flex: 1 1 auto;
   min-width: 0;
-  padding-right: 5px;
   margin-top: 0;
 }
 
@@ -514,10 +514,17 @@ a[rel~='external']::after {
   display: inline-flex;
   gap: 4px;
   align-items: center;
-  min-height: 36px;
+  align-self: stretch;
   margin-right: 5px;
   margin-left: auto;
+  line-height: 1.25;
   cursor: pointer;
+}
+
+@media (width <= 21em) {
+  .wrap-option {
+    font-size: 0.875rem;
+  }
 }
 
 .wrap-option input {

@@ -277,7 +277,6 @@ a:focus-visible {
 pre.code {
   margin: 0;
   line-height: 1.3;
-  isolation: isolate;
 }
 
 .code-plain,
@@ -557,8 +556,9 @@ a[rel~='external']::after {
   content: attr(data-first-line);
 }
 
+/* Ace のスクロールバー（6）より手前、検索欄（99）より奥に置く。 */
 .code-copy-button {
-  z-index: 1;
+  z-index: 7;
   min-width: 4.8em;
   min-height: var(--copy-height);
   padding: 0 4px;

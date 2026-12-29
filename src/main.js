@@ -36,9 +36,19 @@
     } else {
       // 「戻る」で同じ詳細を再表示しても、その履歴に保存した一覧の条件を使う。
       restoreListSettings(problemId);
-      document.querySelector('a.logo-icon')?.addEventListener('click', (event) => {
-        if (isSameTabClick(event)) passListSettings(problemId);
-      });
+      const logo = document.querySelector('a.logo-icon');
+      const current = document.querySelector('.breadcrumbs [aria-current]');
+      const listLink = createInternalLink(logo.href, current.textContent);
+      const item = document.createElement('li');
+      item.append(listLink);
+      current.parentElement.before(item);
+      current.textContent = /^\d{1,8}$/.test(problemId) ? `No.${problemId}` : '問題詳細';
+
+      for (const link of [logo, listLink]) {
+        link.addEventListener('click', (event) => {
+          if (isSameTabClick(event)) passListSettings(problemId);
+        });
+      }
       await appendSubmissionInfo(contentsElem, baseUrl, problemId);
     }
   }

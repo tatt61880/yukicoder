@@ -1,5 +1,6 @@
 all: vendor yukicoder.exe node_modules/.package-lock.json
 	npm run lint
+	npm test
 	yukicoder.exe
 
 .PHONY: all

@@ -43,12 +43,12 @@ Python 3 を使う場合は、リポジトリのルートで `python -m http.ser
 
 解説の有無を示す一覧は公開時に `md/` のファイル名から生成されるため、リポジトリの `index.html` をそのまま開いた場合は印と絞り込み欄は表示されません。
 
-画面側の検査と自動整形には Node.js を使います。`npm ci` の後に `npm run lint` を実行してください。
+画面側の検査と自動整形には Node.js を使います。`npm ci` の後に `npm run lint` と `npm test` を実行してください。
 `npm run lint:check` はファイルを書き換えずに検査します。GitHub Pages には、整形チェックを含む検査に合格したコミットだけを公開します。
 
-[`make`](Makefile) は `npm run lint` に続いて `yukicoder.exe` を実行し、提出データも更新します。`vendor/` がない場合は、PHP 版で使う `cebe/markdown` も Composer で自動的に導入します。
+[`make`](Makefile) は `npm run lint` と `npm test` に続いて `yukicoder.exe` を実行し、提出データも更新します。`vendor/` がない場合は、PHP 版で使う `cebe/markdown` も Composer で自動的に導入します。
 
-`main` にプッシュすると [GitHub Actions](.github/workflows/pages-hash.yml) がコミット済みのファイルを GitHub Pages に公開します。
+`main` にプッシュすると [GitHub Actions](.github/workflows/pages-hash.yml) が公開用ファイルを選び、GitHub Pages に公開します。
 
 ## 作者欄のロゴ
 

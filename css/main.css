@@ -639,6 +639,17 @@ a[rel~='external']::after {
   margin-top: 1em;
 }
 
+.site-footer h2 {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: #000055;
+  background-color: #e8edff;
+}
+
 .editorial {
   overflow-wrap: anywhere;
 }

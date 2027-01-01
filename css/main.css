@@ -6,6 +6,7 @@ html {
 
 body {
   margin: 0;
+  font-family: system-ui, sans-serif;
   background-color: #edf4fb;
 }
 
@@ -401,6 +402,7 @@ pre.code {
   gap: 0.375em 1em;
   align-items: center;
   padding: 10px;
+  padding-inline-start: 1em;
   background-color: #ffffff;
 }
 
@@ -522,10 +524,6 @@ a[rel~='external']::after {
 }
 
 @media (width <= 42em) {
-  .profile {
-    padding-inline-start: 1em;
-  }
-
   .profile-icon {
     grid-row: auto;
     justify-self: end;

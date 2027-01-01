@@ -617,7 +617,7 @@ a[rel~='external']::after {
   cursor: pointer;
   background-color: #ffffff;
   border: 1px solid #cccccc;
-  border-radius: 0 4px;
+  border-radius: 0 0 0 4px;
 }
 
 .code-copy-button:hover {
